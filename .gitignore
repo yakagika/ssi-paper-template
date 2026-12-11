@@ -332,3 +332,6 @@ TSWLatexianTemp*
 
 # 原稿の PDF (原稿から各自がビルドする)
 /*.pdf
+
+# 文献の本文 (各自が保存し, 配り直さない)
+literature/*.pdf

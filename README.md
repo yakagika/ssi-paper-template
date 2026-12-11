@@ -18,17 +18,20 @@ TeX Live と, VSCode の拡張機能 LaTeX Workshop が必要です.
 | `paper.tex` | 原稿 (はじめは見本の骨組み) |
 | `references.bib` | 参考文献の一覧 |
 | `figure/` | 図を置くディレクトリ |
+| `literature/` | 引用する文献の PDF (記録しない) と, 本文を読んで確かめた記録 (`literature/README.md`) |
+| `tools/check_refs.py` | 引用した文献ごとに, PDF と確かめた記録がそろっているかを検査する (`uv run tools/check_refs.py`) |
 | `SICE-SSI.sty` | SSI の様式 |
 | `sice-ssi.bst` | 参考文献を SSI の推奨形式に整える設定 |
 | `.latexmkrc` | platex, pbibtex, dvipdfmx でビルドする latexmk の設定 |
 | `.vscode/settings.json` | 保存したらビルドする LaTeX Workshop の設定 |
-| `.gitignore` | 中間ファイルと原稿の PDF を記録しない設定 |
+| `.gitignore` | 中間ファイル, 原稿の PDF, 文献の PDF を記録しない設定 |
 
 ## SSI の配布版との違い
 
 - 図を PNG でも読み込めるように, `graphicx` の指定を `dvips` から `dvipdfmx` に変えています.
 - 参考文献を `references.bib` に書き, `sice-ssi.bst` で SSI の見本が推奨する形式に整えます.
 - ビルドの設定 (`.latexmkrc`, `.vscode/settings.json`) と `.gitignore` を加えています.
+- 文献の本文と確認の記録を置く `literature/` と, その検査の `tools/check_refs.py` を加えています.
 
 ## 出典
 
