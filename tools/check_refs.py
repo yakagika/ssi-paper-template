@@ -13,6 +13,9 @@
 4. その記録に, 記入していない欄 (「(記入」で始まる欄) が残っていない.
 
 すべてそろえば 0, 欠けがあれば 1 で終了する. 標準ライブラリだけを使う.
+
+--hook を付けると, codex の hook から呼ぶ形になる. 欠けがあれば結果を標準エラーに書いて
+終了コード 2 で終わり, codex はその内容をエージェントへ返す. そろっていれば何も書かずに 0 で終わる.
 """
 
 import re
@@ -71,27 +74,37 @@ def problems_for(key: str, in_bib: set[str]) -> list[str]:
 
 
 def main() -> int:
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except AttributeError:
-        pass
+    hook = "--hook" in sys.argv[1:]
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except AttributeError:
+            pass
     keys = cited_keys()
     if not keys:
-        print("原稿に \\cite がありません.")
+        if not hook:
+            print("原稿に \\cite がありません.")
         return 0
     in_bib = bib_keys()
+    lines: list[str] = []
     failed = 0
     for key in keys:
         found = problems_for(key, in_bib)
         if found:
             failed += 1
-            print(f"NG {key}")
-            for item in found:
-                print(f"   - {item}")
-        else:
-            print(f"OK {key}")
-    print()
-    print(f"引用した文献 {len(keys)} 件のうち, そろっていないもの {failed} 件")
+            lines.append(f"NG {key}")
+            lines.extend(f"   - {item}" for item in found)
+        elif not hook:
+            lines.append(f"OK {key}")
+    lines.append("")
+    lines.append(f"引用した文献 {len(keys)} 件のうち, そろっていないもの {failed} 件")
+    if hook:
+        if failed:
+            print("文献の検査が通りません. 次の欠けを補うか, その引用を外してください.", file=sys.stderr)
+            print("\n".join(lines), file=sys.stderr)
+            return 2
+        return 0
+    print("\n".join(lines))
     return 1 if failed else 0
 
 
